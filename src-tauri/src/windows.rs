@@ -31,6 +31,9 @@ pub fn open_mirror(app: &AppHandle) -> tauri::Result<()> {
         .inner_size(960.0, 540.0)
         .min_inner_size(360.0, 220.0)
         .always_on_top(true)
+        // files are dropped on the page (HTML5), not on Tauri – as for the main window
+        // (`dragDropEnabled` in tauri.conf.json); here the page refuses them
+        .disable_drag_drop_handler()
         .build()?;
     Ok(())
 }

@@ -31,7 +31,9 @@ export type PrompterCommand =
   | { readonly type: 'setTempo'; readonly tempo: number }
   | { readonly type: 'nudgeTempo'; readonly steps: number }
   | { readonly type: 'setFontScale'; readonly fontScale: number }
-  | { readonly type: 'setText'; readonly text: string };
+  | { readonly type: 'setText'; readonly text: string }
+  /** A new script (a dropped file): replaces the text, back to the start, paused. */
+  | { readonly type: 'loadText'; readonly text: string };
 
 /** What travels between the windows (and from Rust: `command` and `bye`). */
 export type SyncMessage =

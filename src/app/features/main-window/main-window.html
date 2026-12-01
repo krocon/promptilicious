@@ -61,6 +61,18 @@
   </div>
 </header>
 
+@if (importing(); as names) {
+  <p class="notice" role="status">{{ texts.importReading(names) }}</p>
+}
+@if (importError(); as message) {
+  <div class="notice error" role="alert">
+    <p class="message">{{ message }}</p>
+    <button type="button" class="btn" (click)="importError.set(null)">
+      {{ texts.importDismiss }}
+    </button>
+  </div>
+}
+
 <section id="editor" class="editor" [hidden]="!editorOpen()">
   <textarea
     class="text"
@@ -71,7 +83,14 @@
     [value]="store.text()"
     (input)="onText($event)"
   ></textarea>
-  <p class="hint">{{ windows.native ? texts.hintGlobal : texts.hintLocal }}</p>
+  <div class="editor-foot">
+    <button type="button" class="btn" (click)="fileInput.click()">{{ texts.openFile }}</button>
+    <input #fileInput type="file" multiple hidden tabindex="-1" (change)="onFilesChosen($event)" />
+    <button type="button" class="btn" [disabled]="!hasText()" (click)="clearText()">
+      {{ texts.clearText }}
+    </button>
+    <p class="hint">{{ windows.native ? texts.hintGlobal : texts.hintLocal }}</p>
+  </div>
   @if (failedShortcuts().length > 0) {
     <p class="hint warning" role="status">
       {{ texts.shortcutsFailed }} {{ failedShortcuts().join(', ') }}
@@ -122,3 +141,10 @@
     <strong>{{ remaining() }}</strong>
   </p>
 </footer>
+
+@if (dropTarget()) {
+  <div class="drop-veil" role="status">
+    <p class="drop-title">{{ texts.dropHere }}</p>
+    <p class="drop-hint">{{ texts.dropHint }}</p>
+  </div>
+}

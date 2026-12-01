@@ -22,6 +22,15 @@
     background: var(--color-control-hover);
   }
 
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+
+    &:hover {
+      background: var(--color-control);
+    }
+  }
+
   /* a switch that is on */
   &[aria-pressed='true'] {
     background: var(--color-control-active);

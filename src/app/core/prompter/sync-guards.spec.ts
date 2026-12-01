@@ -14,6 +14,7 @@ describe('parseSyncMessage', () => {
       { type: 'command', command: { type: 'scrollBy', lines: 1.5 } },
       { type: 'command', command: { type: 'setFontScale', fontScale: 1.1 } },
       { type: 'command', command: { type: 'setText', text: 'Hallo' } },
+      { type: 'command', command: { type: 'loadText', text: 'Hallo' } },
       { type: 'state', state: { ...INITIAL_STATE, text: 'Hallo' } },
     ]) {
       expect(parseSyncMessage(message)).toEqual(message);
@@ -33,6 +34,7 @@ describe('parseSyncMessage', () => {
       { type: 'command', command: { type: 'setTempo', tempo: '40' } },
       { type: 'command', command: { type: 'nudgeTempo', steps: Number.NaN } },
       { type: 'command', command: { type: 'setText', text: 5 } },
+      { type: 'command', command: { type: 'loadText' } },
       { type: 'state' },
       { type: 'state', state: { ...INITIAL_STATE, tempo: 0 } },
       { type: 'state', state: { ...INITIAL_STATE, position: Number.POSITIVE_INFINITY } },

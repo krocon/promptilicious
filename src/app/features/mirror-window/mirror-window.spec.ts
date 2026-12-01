@@ -142,4 +142,24 @@ describe('MirrorWindow', () => {
     TestBed.tick();
     expect(bar().inert).toBe(true);
   });
+
+  it('a file dropped here does nothing – and is not opened in place of the app either', () => {
+    create();
+    const sentBefore = fakes.channel.sent.length;
+    for (const type of ['dragover', 'drop']) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      const dataTransfer = {
+        types: ['Files'],
+        files: [new File(['Hallo'], 'rede.txt')],
+        dropEffect: 'copy',
+      };
+      Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
+      document.body.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(dataTransfer.dropEffect).toBe('none');
+    }
+    TestBed.tick();
+    expect(fakes.channel.sent.length).toBe(sentBefore);
+    expect(element.querySelector('.line')).toBeNull();
+  });
 });

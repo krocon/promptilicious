@@ -7,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { refuseFiles } from '../../core/import/file-drag';
 import { commandForKey } from '../../core/prompter/keyboard';
 import { PrompterStore } from '../../core/prompter/prompter.store';
 import { SettingsStorage } from '../../core/settings/settings-storage';
@@ -42,6 +43,8 @@ const BAR_TIMEOUT_MS = 3000;
     '(document:keydown)': 'onKeydown($event)',
     '(document:pointermove)': 'wake()',
     '(document:pointerdown)': 'wake()',
+    '(document:dragover)': 'refuseFiles($event)',
+    '(document:drop)': 'refuseFiles($event)',
   },
 })
 export class MirrorWindow {
@@ -50,6 +53,8 @@ export class MirrorWindow {
   private readonly storage = inject(SettingsStorage);
 
   protected readonly texts = TEXTS;
+  /** The text comes from the main window: a file dropped here does nothing, not even open. */
+  protected readonly refuseFiles = refuseFiles;
   private readonly stored = this.storage.read<Partial<MirrorViewSettings>>(STORAGE_KEY);
   protected readonly flipVertical = signal(this.stored?.flipVertical === true);
   protected readonly flipHorizontal = signal(this.stored?.flipHorizontal === true);

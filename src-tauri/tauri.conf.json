@@ -24,6 +24,7 @@
         "alwaysOnTop": true,
         "visibleOnAllWorkspaces": true,
         "transparent": true,
+        "dragDropEnabled": false,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true
       }

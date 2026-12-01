@@ -206,6 +206,22 @@ describe('PrompterStore', () => {
       expect(mirror.store.lines()).toEqual(['Neuer Text']);
     });
 
+    it('a loaded script starts at the beginning and paused – in both windows at once', () => {
+      const { main, mirror, mainFakes } = openBoth();
+      main.store.dispatch({ type: 'play' });
+      vi.advanceTimersByTime(MINUTE / 12);
+      expect(positionAt(mirror.store.state(), Date.now(), mirror.store.totalLines())).toBe(2);
+      const sentBefore = mainFakes.channel.sent.length;
+
+      main.store.dispatch({ type: 'loadText', text: 'Ein neues Manuskript' });
+      expect(mainFakes.channel.sent.length).toBe(sentBefore + 1); // one change, one message
+      for (const { store } of [main, mirror]) {
+        expect(store.lines()).toEqual(['Ein neues Manuskript']);
+        expect(store.state()).toMatchObject({ position: 0, playing: false });
+        expect(store.running()).toBe(false);
+      }
+    });
+
     it('the main window notices when the second window is closed', () => {
       const { main, mainFakes } = openBoth();
       mainFakes.channel.deliver({ type: 'bye' }); // what Rust sends when the window is gone

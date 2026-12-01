@@ -88,6 +88,8 @@ export function reduce(
       };
     case 'setText':
       return { ...base, text: String(command.text) };
+    case 'loadText':
+      return { ...base, text: String(command.text), position: 0, playing: false };
   }
 }
 

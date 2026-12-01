@@ -47,6 +47,7 @@ function parseCommand(value: unknown): PrompterCommand | null {
     case 'setFontScale':
       return isNumber(value['fontScale']) ? { type, fontScale: value['fontScale'] } : null;
     case 'setText':
+    case 'loadText':
       return typeof value['text'] === 'string' ? { type, text: value['text'] } : null;
     default:
       return null;

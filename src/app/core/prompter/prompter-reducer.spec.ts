@@ -124,6 +124,15 @@ describe('reduce', () => {
     );
   });
 
+  it('a loaded script replaces the text, starts at the beginning and waits', () => {
+    const running = state({ playing: true, position: 40, anchorAt: 0 });
+    const ctx = { now: MINUTE, totalLines: TOTAL };
+    const next = reduce(running, { type: 'loadText', text: 'Neues Manuskript' }, ctx);
+    expect(next).toMatchObject({ text: 'Neues Manuskript', position: 0, playing: false });
+    expect(next.tempo).toBe(running.tempo);
+    expect(next.fontScale).toBe(running.fontScale);
+  });
+
   it('never changes the state it was given', () => {
     const before = Object.freeze(state({ playing: true }));
     reduce(before, { type: 'setText', text: 'new' }, { now: 10, totalLines: TOTAL });

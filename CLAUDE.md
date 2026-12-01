@@ -26,7 +26,13 @@
   Teleprompter – der Bildschirm liegt unter dem Glas, Unterkante zum Sprecher; das Glas vertauscht vorn/hinten mit
   unten/oben und lässt links/rechts in Ruhe. **↔ links/rechts** für einen andersherum liegenden Bildschirm; beides
   zusammen dreht um 180°.
-- „Text ausblenden“/„Text einblenden“ nimmt das Textfeld aus dem Hauptfenster (der Text bleibt).
+- „Text ausblenden“/„Text einblenden“ nimmt das Textfeld aus dem Hauptfenster (der Text bleibt). „Text leeren“ unter
+  dem Textfeld löscht ihn (zurück an den Anfang, pausiert).
+- **Dateien ablegen**: eine Datei aus dem Finder/Explorer irgendwo auf das Hauptfenster ziehen (oder „Datei öffnen …“
+  unter dem Textfeld) – ihr Text ersetzt den bisherigen, die Laufschrift steht am Anfang und ist pausiert. Gelesen
+  werden Word (`.docx`), PDF, Text/Markdown, RTF, ODT und HTML; mehrere Dateien kommen hintereinander. Was nicht geht
+  (altes `.doc`, gescannte PDF, Kennwort, beschädigt, zu groß), sagt eine Meldung, und der alte Text bleibt. Das
+  zweite Fenster nimmt keine Dateien an.
 
 ## 2. Befehle (Root, pnpm 10 via `packageManager`, Node ≥ 22.22.3, Rust stable ≥ 1.93)
 
@@ -58,6 +64,15 @@ src/app/
     sync-guards.ts               parseSyncMessage(): Form jeder eingehenden Nachricht prüfen
     prompter.store.ts            PrompterStore (Root): Zustand, dispatch(), Sync, Speichern
     keyboard.ts                  commandForKey(): Tasten beider Fenster
+  core/import/                   abgelegte Dateien → Text; alles in der Seite (File API), ohne Rust
+    import.models.ts             ImportError mit Grund, Grenzen (Dateigröße, Textlänge)
+    text-importer.ts             TextImporter: erkennt das Format am Inhalt, ruft die Leser, prüft die Grenzen
+    plain-text.ts                decodeText() (UTF-8/UTF-16/Windows-1252), tidyText() für alle Formate
+    zip.ts, office-xml.ts        .docx/.odt: ZIP entpacken (fflate), XML → Absätze
+    rtf.ts, html.ts              RTF-Parser; HTML über DOMParser
+    pdf-layout.ts                pdfToText(): Textstücke einer PDF → Zeilen → Absätze (rein, ohne pdf.js)
+    pdf-reader.ts                PdfReader (Fassade): pdf.js, erst mit dem ersten PDF nachgeladen
+    file-drag.ts                 carriesFiles(), refuseFiles()
   core/window/                   WindowApi (Fassade zu Rust), WINDOW_ROLE (main | mirror)
   core/settings/                 SettingsStorage (localStorage, wirft nie)
   core/texts/texts.ts            alle UI-Texte (Deutsch)
@@ -66,7 +81,8 @@ src/app/
   features/mirror-window/        zweites Fenster mit ausblendender Leiste
   shared/                        Icon, formatDuration
 src/styles.css, src/styles/      Design-Tokens (nur dunkel), Buttons/Regler
-src/testing/                     Fakes: FakeSyncChannel, FakeWindowApi, FakeTextMeasurer, prompter-harness
+src/testing/                     Fakes: FakeSyncChannel, FakeWindowApi, FakeTextMeasurer, FakePdfReader,
+                                 prompter-harness; fixtures/sample-files.ts (echte Beispieldateien als Base64)
 src-tauri/src/
   lib.rs                         Builder, SYNC_EVENT
   windows.rs                     zweites Fenster, Vollbild, Beenden mit dem Hauptfenster
@@ -89,6 +105,24 @@ prompts/                         Arbeitsaufträge; erledigte liegen in prompts/d
   daraus: Fensterbreite ÷ `lineEms` (`BASE_LINE_EMS / fontScale`).
 - **Schrift an einer Stelle**: `PROMPTER_FONT_FAMILY`/`_WEIGHT` in `text-measurer.ts` gelten für Messung **und** CSS
   (`--prompter-font`). Wer die Schrift ändert, ändert sie dort.
+- **Dateien liest die Seite, nicht Rust.** HTML5-Drag-and-drop und File API (`TextImporter`); Rust sieht nie einen
+  Pfad. Dafür ist Tauris eigener Drop-Handler aus: `dragDropEnabled: false` für das Hauptfenster
+  (`tauri.conf.json`), `disable_drag_drop_handler()` für das zweite (`windows.rs`) – sonst kämen die Drop-Events
+  (unter Windows) gar nicht im Webview an. Folge: **jedes Fenster muss `dragover`/`drop` mit Dateien selbst
+  abfangen** (`preventDefault`), sonst öffnet das Webview die Datei anstelle der App. Das Hauptfenster liest sie, das
+  zweite weist sie ab (`refuseFiles`). Gezogener Text (kein `Files` im `DataTransfer`) bleibt Sache des Textfelds.
+- **Eine abgelegte Datei ist ein `loadText`-Kommando** (Text ersetzen, Position 0, pausiert) – wie jede Änderung
+  über `dispatch`. Was eine Datei ist, entscheidet ihr Inhalt (erste Bytes), nicht ihr Name. Fehler sind immer ein
+  `ImportError` mit Grund; die Meldung dazu steht in `texts.ts`. Grenzen: `MAX_FILE_BYTES`, `MAX_TEXT_CHARS`
+  (der Text liegt im `localStorage` und geht als eine Nachricht ans zweite Fenster).
+- **PDF**: Eine PDF kennt keine Absätze, nur Textstücke an Orten. `PdfReader` holt die Stücke (pdf.js),
+  `pdfToText` macht daraus Fließtext (Zeilen eines Absatzes zusammenziehen, Silbentrennung zurück, Seitenzahlen und
+  Kopfzeilen weg) – ohne das wäre jede Layoutzeile ein fester Umbruch für `wrapText`. pdf.js kommt im
+  `legacy`-Build (ältere Webviews), wird erst mit dem ersten PDF nachgeladen und rechnet in seinem Worker; den
+  Worker kopiert `angular.json` nach `pdfjs/` (eigene Datei wegen `script-src 'self'`). Nachladen per `fetch`
+  erlaubt die CSP nicht (`connect-src` nur IPC) – deshalb gibt es keine vordefinierten CMaps (manche
+  chinesische/japanische/koreanische PDFs bleiben leer). `devCsp` ist `null`: **CSP-Fragen nur im gebauten Paket
+  prüfen.**
 - **Frontend ruft das Backend nur über Fassaden** (`WindowApi`, `SyncChannel`). Komponenten rufen nie `invoke()` oder
   `listen()` direkt. Jede Fassade hat einen Root-Default (Tauri in der App, Browser sonst); Tests ersetzen sie
   (`provideWindow()` in `src/testing/prompter-harness.ts`).
@@ -105,7 +139,9 @@ prompts/                         Arbeitsaufträge; erledigte liegen in prompts/d
 - **Durchsicht** ist reines CSS (`html.translucent`): das Hauptfenster ist immer als transparentes Fenster angelegt
   (`transparent: true`, `macOSPrivateApi`), die Farbe kommt vom `<body>`. Flächen sind deshalb helle Schleier
   (`rgb(255 255 255 / x%)`), keine festen Grautöne. Das zweite Fenster ist absichtlich deckend.
-- **Neue Abhängigkeiten** (npm, crates) nur mit Begründung im Code-Kommentar bzw. hier. Kein UI-Framework; Styling mit
+- **Neue Abhängigkeiten** (npm, crates) nur mit Begründung im Code-Kommentar bzw. hier. Bisher: `fflate`
+  (ZIP für `.docx`/`.odt`; nur `unzipSync` – die asynchrone Variante startet Worker aus Blob-URLs, das verbietet die
+  CSP) und `pdfjs-dist` (PDF-Parser, s. o.). Kein UI-Framework; Styling mit
   CSS (natives Nesting) + Tokens aus `src/styles.css`, kein SCSS.
 - **Tabellen**: Die App hat bisher nichts Tabellarisches. Kommt etwas dazu (z. B. eine Liste gespeicherter Texte),
   dann mit der **GuiExpert Table** – `@guiexpert/angular-table` in der Major von Angular, signal-native
@@ -132,6 +168,11 @@ prompts/                         Arbeitsaufträge; erledigte liegen in prompts/d
   Achtung: Fakes abstrakter Fassaden mit `useValue` bereitstellen – eine Klasse ohne eigenes `@Injectable` erbt die
   Factory des Root-Defaults.
 - jsdom hat kein Layout: Schriftgröße, Scroll-Position und Umbruch mit echter Schrift nur im Browser/in der App prüfen.
+- **Import**: je Format eine reine Funktion mit Test; die Beispieldateien in `src/testing/fixtures/sample-files.ts`
+  sind echte Dateien (`textutil -convert` von macOS, PDF aus Chrome gedruckt). pdf.js läuft nicht in jsdom (Worker):
+  Tests nehmen `FakePdfReader` und die dort abgelegten Textstücke der echten PDF; ob pdf.js selbst liest, zeigt nur
+  der Browser. Dort lässt sich ein Drop nachstellen: `new DataTransfer()`, `items.add(new File(…))`, dann
+  `dragenter`/`drop` als `DragEvent` auf `document.body`.
 - **Rust**: Unit-Tests neben dem Code (`#[cfg(test)]`), v. a. die Form der Nachrichten ans Frontend.
 - **Ende-zu-Ende**: `pnpm start` und zwei Tabs (`/` und `/?view=mirror`) decken Laufschrift und Synchronisierung ab.
   Immer-oben, Durchsicht und globale Kürzel gibt es nur in der echten App (`pnpm dev`).

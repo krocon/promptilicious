@@ -1,5 +1,7 @@
 Promptilicious ist ein Teleprompter für den Desktop: immer über allen anderen Fenstern, globale Kürzel, ein zweites, synchron laufendes Fenster (auch gespiegelt fürs Teleprompter-Glas).
 
+Den Text fügst du ein – oder du ziehst eine Datei ins Fenster: Word (`.docx`), PDF, Text, RTF, ODT oder HTML.
+
 ## Installation
 
 | System | Datei |
