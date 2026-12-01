@@ -28,7 +28,8 @@ const STORAGE_KEY = 'main.view';
 /** The switches of this window that survive a restart. */
 interface MainViewSettings {
   readonly editorOpen: boolean;
-  readonly mirrored: boolean;
+  readonly flipVertical: boolean;
+  readonly flipHorizontal: boolean;
   readonly translucent: boolean;
 }
 
@@ -62,7 +63,8 @@ export class MainWindow {
 
   private readonly stored = this.storage.read<Partial<MainViewSettings>>(STORAGE_KEY);
   protected readonly editorOpen = signal(this.stored?.editorOpen !== false);
-  protected readonly mirrored = signal(this.stored?.mirrored === true);
+  protected readonly flipVertical = signal(this.stored?.flipVertical === true);
+  protected readonly flipHorizontal = signal(this.stored?.flipHorizontal === true);
   protected readonly translucent = signal(this.stored?.translucent === true);
 
   /** Global shortcuts another program holds (the hint names them). */
@@ -77,7 +79,8 @@ export class MainWindow {
     effect(() => {
       const settings: MainViewSettings = {
         editorOpen: this.editorOpen(),
-        mirrored: this.mirrored(),
+        flipVertical: this.flipVertical(),
+        flipHorizontal: this.flipHorizontal(),
         translucent: this.translucent(),
       };
       this.storage.write(STORAGE_KEY, settings);

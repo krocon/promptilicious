@@ -18,10 +18,15 @@
   durchsichtig (die Schrift bleibt deckend).
 - **Globale Kürzel** (aus jedem Programm): `⌥⇧Leertaste` Start/Pause, `⌥⇧↑`/`⌥⇧↓` schneller/langsamer, `⌥⇧←` 5 s
   zurück. Unter Windows/Linux `Alt` statt `⌥`.
-- **Zweites Fenster** („2. Fenster“): derselbe Text, wahlweise gespiegelt, läuft exakt synchron; von dort kann jemand
+- **Zweites Fenster** („2. Fenster“): derselbe Text, wahlweise gespiegelt (s. u.), läuft exakt synchron; von dort kann jemand
   mitsteuern (Pause, Tempo, zurückspringen, Mausrad) – das Hauptfenster folgt. Seine Leiste blendet sich nach 3 s aus.
 - Tasten in den Fenstern (wenn kein Feld den Fokus hat): Leertaste, `↑`/`↓`, `←`, `Pos1`; im zweiten Fenster
-  zusätzlich `M` spiegeln, `F` Vollbild.
+  zusätzlich `M` spiegeln ↕, `H` spiegeln ↔, `F` Vollbild.
+- **Spiegeln** gibt es je Fenster in zwei Richtungen, einzeln schaltbar: **↕ oben/unten** ist der Normalfall am
+  Teleprompter – der Bildschirm liegt unter dem Glas, Unterkante zum Sprecher; das Glas vertauscht vorn/hinten mit
+  unten/oben und lässt links/rechts in Ruhe. **↔ links/rechts** für einen andersherum liegenden Bildschirm; beides
+  zusammen dreht um 180°.
+- „Text ausblenden“/„Text einblenden“ nimmt das Textfeld aus dem Hauptfenster (der Text bleibt).
 
 ## 2. Befehle (Root, pnpm 10 via `packageManager`, Node ≥ 22.22.3, Rust stable ≥ 1.93)
 

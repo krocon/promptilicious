@@ -51,8 +51,17 @@ export class PrompterView {
   protected readonly store = inject(PrompterStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  /** Flip the text left to right (for the glass of a teleprompter in front of a camera). */
-  readonly mirrored = input(false);
+  /**
+   * Flip top and bottom: what a screen needs that lies under the glass of a teleprompter with
+   * its lower edge towards the speaker – the glass turns far/near into down/up and leaves left
+   * and right alone. The text then runs downwards on the screen and upwards in the glass.
+   */
+  readonly flipVertical = input(false);
+  /**
+   * Flip left and right: for a screen that lies the other way round (upper edge towards the
+   * speaker), or a mirror beside the camera. Both together turn the picture by 180°.
+   */
+  readonly flipHorizontal = input(false);
   readonly label = input.required<string>();
   /** Shown instead of the text while there is none. */
   readonly emptyHint = input('');

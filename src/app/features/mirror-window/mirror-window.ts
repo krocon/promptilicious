@@ -17,12 +17,18 @@ import { Icon } from '../../shared/icon/icon';
 import { PrompterView } from '../prompter-view/prompter-view';
 
 const STORAGE_KEY = 'mirror.view';
+/** How this window is flipped – remembered, a teleprompter is set up once. */
+interface MirrorViewSettings {
+  readonly flipVertical: boolean;
+  readonly flipHorizontal: boolean;
+}
+
 /** The bar disappears after this long without mouse or keyboard. */
 const BAR_TIMEOUT_MS = 3000;
 
 /**
  * The second window, meant for another screen: only the text with the reading line, on request
- * mirrored. Its bar fades out after a few seconds. Whoever sits here can steer along – pause,
+ * flipped (top/bottom for the glass of a teleprompter, left/right, or both). Its bar fades out after a few seconds. Whoever sits here can steer along – pause,
  * jump back, change the tempo, scroll with the wheel; every command goes to the main window.
  */
 @Component({
@@ -44,9 +50,9 @@ export class MirrorWindow {
   private readonly storage = inject(SettingsStorage);
 
   protected readonly texts = TEXTS;
-  protected readonly mirrored = signal(
-    this.storage.read<{ mirrored?: boolean }>(STORAGE_KEY)?.mirrored === true,
-  );
+  private readonly stored = this.storage.read<Partial<MirrorViewSettings>>(STORAGE_KEY);
+  protected readonly flipVertical = signal(this.stored?.flipVertical === true);
+  protected readonly flipHorizontal = signal(this.stored?.flipHorizontal === true);
   protected readonly barVisible = signal(true);
   protected readonly remaining = computed(() => formatDuration(this.store.remainingMs()));
 
@@ -54,7 +60,13 @@ export class MirrorWindow {
   private pointerOnBar = false;
 
   constructor() {
-    effect(() => this.storage.write(STORAGE_KEY, { mirrored: this.mirrored() }));
+    effect(() => {
+      const settings: MirrorViewSettings = {
+        flipVertical: this.flipVertical(),
+        flipHorizontal: this.flipHorizontal(),
+      };
+      this.storage.write(STORAGE_KEY, settings);
+    });
     this.wake();
     inject(DestroyRef).onDestroy(() => clearTimeout(this.hideTimer));
   }
@@ -104,7 +116,10 @@ export class MirrorWindow {
     }
     switch (event.key.toLowerCase()) {
       case 'm':
-        this.mirrored.set(!this.mirrored());
+        this.flipVertical.set(!this.flipVertical());
+        break;
+      case 'h':
+        this.flipHorizontal.set(!this.flipHorizontal());
         break;
       case 'f':
         this.toggleFullscreen();

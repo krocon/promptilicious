@@ -1,4 +1,8 @@
-<div class="stage" [class.mirrored]="mirrored()">
+<div
+  class="stage"
+  [class.flip-vertical]="flipVertical()"
+  [class.flip-horizontal]="flipHorizontal()"
+>
   <div
     #scroller
     class="scroller"

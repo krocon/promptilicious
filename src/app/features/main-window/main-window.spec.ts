@@ -92,21 +92,55 @@ describe('MainWindow', () => {
     expect(store().state().playing).toBe(true);
   });
 
-  it('"Text" hides the text field, "Spiegeln" mirrors the view – both are remembered', async () => {
+  it('the text field can be hidden and shown again; the button says which', async () => {
     await create();
     const editor = element.querySelector<HTMLElement>('#editor')!;
     expect(editor.hidden).toBe(false);
-    expect(button('Text')!.getAttribute('aria-pressed')).toBe('true');
+    expect(button('Text ausblenden')!.getAttribute('aria-expanded')).toBe('true');
 
-    button('Text')!.click();
-    button('Spiegeln')!.click();
+    button('Text ausblenden')!.click();
     await fixture.whenStable();
     expect(editor.hidden).toBe(true);
-    expect(button('Text')!.getAttribute('aria-pressed')).toBe('false');
-    expect(element.querySelector('.stage')!.classList).toContain('mirrored');
+    expect(button('Text ausblenden')).toBeUndefined();
+    expect(button('Text einblenden')!.getAttribute('aria-expanded')).toBe('false');
+
+    button('Text einblenden')!.click();
+    await fixture.whenStable();
+    expect(editor.hidden).toBe(false);
+  });
+
+  it('hiding the text field keeps the text and is remembered', async () => {
+    await create();
+    await type('Hallo und herzlich willkommen');
+    button('Text ausblenden')!.click();
+    await fixture.whenStable();
+
+    expect(store().text()).toBe('Hallo und herzlich willkommen');
+    expect(element.querySelector('.line')!.textContent).toBe('Hallo und herzlich willkommen');
+    expect(fakes.storage.read('main.view')).toMatchObject({ editorOpen: false });
+  });
+
+  it('flips top/bottom for the teleprompter glass and left/right, each on its own', async () => {
+    await create();
+    const stage = element.querySelector('.stage')!;
+
+    button('Spiegeln ↕')!.click();
+    await fixture.whenStable();
+    expect([...stage.classList]).toEqual(['stage', 'flip-vertical']);
+    expect(button('Spiegeln ↕')!.getAttribute('aria-pressed')).toBe('true');
+    expect(button('Spiegeln ↔')!.getAttribute('aria-pressed')).toBe('false');
+
+    button('Spiegeln ↔')!.click();
+    await fixture.whenStable();
+    expect([...stage.classList]).toEqual(['stage', 'flip-vertical', 'flip-horizontal']);
+
+    button('Spiegeln ↕')!.click();
+    await fixture.whenStable();
+    expect([...stage.classList]).toEqual(['stage', 'flip-horizontal']);
     expect(fakes.storage.read('main.view')).toEqual({
-      editorOpen: false,
-      mirrored: true,
+      editorOpen: true,
+      flipVertical: false,
+      flipHorizontal: true,
       translucent: false,
     });
   });

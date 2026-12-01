@@ -68,7 +68,7 @@ describe('MirrorWindow', () => {
     ]);
   });
 
-  it('the keys: Space, arrows, M mirrors, F is full screen', () => {
+  it('the keys: Space, arrows, M and H flip, F is full screen', () => {
     create();
     press(' ');
     press('ArrowUp');
@@ -79,20 +79,40 @@ describe('MirrorWindow', () => {
       { type: 'jumpBack' },
     ]);
 
-    expect(element.querySelector('.stage')!.classList).not.toContain('mirrored');
-    press('m');
-    expect(element.querySelector('.stage')!.classList).toContain('mirrored');
-    expect(fakes.storage.read('mirror.view')).toEqual({ mirrored: true });
+    const stage = element.querySelector('.stage')!;
+    expect([...stage.classList]).toEqual(['stage']);
+    press('m'); // the mirror of a teleprompter: top and bottom
+    expect([...stage.classList]).toEqual(['stage', 'flip-vertical']);
+    press('h');
+    expect([...stage.classList]).toEqual(['stage', 'flip-vertical', 'flip-horizontal']);
+    press('M');
+    expect([...stage.classList]).toEqual(['stage', 'flip-horizontal']);
+    expect(fakes.storage.read('mirror.view')).toEqual({
+      flipVertical: false,
+      flipHorizontal: true,
+    });
 
     press('F');
     expect(fakes.windows.fullscreenToggled).toBe(1);
   });
 
-  it('remembers that it was mirrored', () => {
-    fakes.storage.write('mirror.view', { mirrored: true });
+  it('remembers how it was flipped', () => {
+    fakes.storage.write('mirror.view', { flipVertical: true, flipHorizontal: false });
     create();
-    expect(element.querySelector('.stage')!.classList).toContain('mirrored');
-    expect(button('Spiegeln').getAttribute('aria-pressed')).toBe('true');
+    expect([...element.querySelector('.stage')!.classList]).toEqual(['stage', 'flip-vertical']);
+    expect(button('Spiegeln ↕').getAttribute('aria-pressed')).toBe('true');
+    expect(button('Spiegeln ↔').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('the buttons flip like the keys', () => {
+    create();
+    button('Spiegeln ↕').click();
+    TestBed.tick();
+    expect([...element.querySelector('.stage')!.classList]).toEqual(['stage', 'flip-vertical']);
+    button('Spiegeln ↔').click();
+    button('Spiegeln ↕').click();
+    TestBed.tick();
+    expect([...element.querySelector('.stage')!.classList]).toEqual(['stage', 'flip-horizontal']);
   });
 
   it('the bar fades out after a few seconds and comes back with the mouse', () => {

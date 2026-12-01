@@ -23,19 +23,29 @@
     <button
       type="button"
       class="btn"
-      [attr.aria-pressed]="editorOpen()"
+      [attr.aria-expanded]="editorOpen()"
       aria-controls="editor"
       (click)="editorOpen.set(!editorOpen())"
     >
-      {{ texts.editor }}
+      {{ editorOpen() ? texts.hideEditor : texts.showEditor }}
     </button>
     <button
       type="button"
       class="btn"
-      [attr.aria-pressed]="mirrored()"
-      (click)="mirrored.set(!mirrored())"
+      [attr.aria-pressed]="flipVertical()"
+      [title]="texts.flipVerticalHint"
+      (click)="flipVertical.set(!flipVertical())"
     >
-      {{ texts.mirror }}
+      {{ texts.flipVertical }}
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [attr.aria-pressed]="flipHorizontal()"
+      [title]="texts.flipHorizontalHint"
+      (click)="flipHorizontal.set(!flipHorizontal())"
+    >
+      {{ texts.flipHorizontal }}
     </button>
     @if (windows.native) {
       <button
@@ -73,7 +83,8 @@
   class="view"
   [label]="texts.prompterLabel"
   [emptyHint]="texts.emptyHint"
-  [mirrored]="mirrored()"
+  [flipVertical]="flipVertical()"
+  [flipHorizontal]="flipHorizontal()"
 />
 
 <footer class="controls">

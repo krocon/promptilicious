@@ -2,7 +2,8 @@
   class="view"
   [label]="texts.prompterLabel"
   [emptyHint]="texts.emptyHintMirror"
-  [mirrored]="mirrored()"
+  [flipVertical]="flipVertical()"
+  [flipHorizontal]="flipHorizontal()"
 />
 
 <!-- inert while hidden: an invisible button must not take the focus or a click -->
@@ -43,10 +44,20 @@
   <button
     type="button"
     class="btn"
-    [attr.aria-pressed]="mirrored()"
-    (click)="mirrored.set(!mirrored())"
+    [attr.aria-pressed]="flipVertical()"
+    [title]="texts.flipVerticalHint"
+    (click)="flipVertical.set(!flipVertical())"
   >
-    {{ texts.mirror }}
+    {{ texts.flipVertical }}
+  </button>
+  <button
+    type="button"
+    class="btn"
+    [attr.aria-pressed]="flipHorizontal()"
+    [title]="texts.flipHorizontalHint"
+    (click)="flipHorizontal.set(!flipHorizontal())"
+  >
+    {{ texts.flipHorizontal }}
   </button>
   <button type="button" class="btn" (click)="toggleFullscreen()">{{ texts.fullscreen }}</button>
   <span class="status">

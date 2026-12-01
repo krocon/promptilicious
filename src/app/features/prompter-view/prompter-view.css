@@ -18,8 +18,14 @@
   );
   mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
 
-  &.mirrored {
+  &.flip-vertical {
+    transform: scaleY(-1);
+  }
+  &.flip-horizontal {
     transform: scaleX(-1);
+  }
+  &.flip-vertical.flip-horizontal {
+    transform: scale(-1, -1);
   }
 }
 
