@@ -1,0 +1,113 @@
+<header class="toolbar" data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region>
+    <span class="dot" [class.live]="store.running()" aria-hidden="true"></span>
+    <h1 class="title" data-tauri-drag-region>{{ texts.appName }}</h1>
+    @if (store.peerConnected()) {
+      <span class="peer" data-tauri-drag-region>
+        <span class="dot ok" aria-hidden="true"></span>{{ texts.peerConnected }}
+      </span>
+    }
+  </div>
+
+  <div class="buttons" role="group" [attr.aria-label]="texts.controlsLabel">
+    <button type="button" class="btn primary" (click)="toggle()">
+      <app-icon [name]="store.running() ? 'pause' : 'play'" />
+      {{ store.running() ? texts.pause : texts.start }}
+    </button>
+    <button type="button" class="btn" [attr.aria-label]="texts.jumpBackLabel" (click)="jumpBack()">
+      <app-icon name="back" />{{ texts.jumpBack }}
+    </button>
+    <button type="button" class="btn" [attr.aria-label]="texts.restartLabel" (click)="restart()">
+      <app-icon name="top" />{{ texts.restart }}
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [attr.aria-pressed]="editorOpen()"
+      aria-controls="editor"
+      (click)="editorOpen.set(!editorOpen())"
+    >
+      {{ texts.editor }}
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [attr.aria-pressed]="mirrored()"
+      (click)="mirrored.set(!mirrored())"
+    >
+      {{ texts.mirror }}
+    </button>
+    @if (windows.native) {
+      <button
+        type="button"
+        class="btn"
+        [attr.aria-pressed]="translucent()"
+        (click)="translucent.set(!translucent())"
+      >
+        {{ texts.translucent }}
+      </button>
+    }
+    <button type="button" class="btn" (click)="openMirror()">{{ texts.secondWindow }}</button>
+  </div>
+</header>
+
+<section id="editor" class="editor" [hidden]="!editorOpen()">
+  <textarea
+    class="text"
+    rows="4"
+    spellcheck="false"
+    [attr.aria-label]="texts.editorLabel"
+    [placeholder]="texts.editorPlaceholder"
+    [value]="store.text()"
+    (input)="onText($event)"
+  ></textarea>
+  <p class="hint">{{ windows.native ? texts.hintGlobal : texts.hintLocal }}</p>
+  @if (failedShortcuts().length > 0) {
+    <p class="hint warning" role="status">
+      {{ texts.shortcutsFailed }} {{ failedShortcuts().join(', ') }}
+    </p>
+  }
+</section>
+
+<app-prompter-view
+  class="view"
+  [label]="texts.prompterLabel"
+  [emptyHint]="texts.emptyHint"
+  [mirrored]="mirrored()"
+/>
+
+<footer class="controls">
+  <div class="row">
+    <label for="tempo">{{ texts.tempo }}</label>
+    <input
+      id="tempo"
+      class="slider"
+      type="range"
+      step="1"
+      [min]="tempoMin"
+      [max]="tempoMax"
+      [value]="store.tempo()"
+      (input)="onTempo($event)"
+    />
+    <output for="tempo">{{ store.tempo() }}</output>
+  </div>
+  <div class="row">
+    <label for="font-size">{{ texts.fontSize }}</label>
+    <input
+      id="font-size"
+      class="slider"
+      type="range"
+      [step]="fontStep"
+      [min]="fontMin"
+      [max]="fontMax"
+      [value]="fontPercent()"
+      (input)="onFontSize($event)"
+    />
+    <output for="font-size">{{ fontPercent() }} %</output>
+  </div>
+  <p class="readout">
+    ≈ <strong>{{ wordsPerLine() }}</strong> {{ texts.wordsPerLine }} ·
+    <strong>{{ wordsPerMinute() }}</strong> {{ texts.wordsPerMinute }} · {{ texts.remaining }}
+    <strong>{{ remaining() }}</strong>
+  </p>
+</footer>

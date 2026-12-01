@@ -1,0 +1,57 @@
+<app-prompter-view
+  class="view"
+  [label]="texts.prompterLabel"
+  [emptyHint]="texts.emptyHintMirror"
+  [mirrored]="mirrored()"
+/>
+
+<!-- inert while hidden: an invisible button must not take the focus or a click -->
+<div
+  class="controls"
+  role="group"
+  [attr.aria-label]="texts.controlsLabel"
+  [inert]="!barVisible()"
+  (pointerenter)="setPointerOnBar(true)"
+  (pointerleave)="setPointerOnBar(false)"
+>
+  <button type="button" class="btn" [attr.aria-label]="texts.jumpBackLabel" (click)="jumpBack()">
+    <app-icon name="back" />{{ texts.jumpBack }}
+  </button>
+  <button type="button" class="btn primary" (click)="toggle()">
+    <app-icon [name]="store.running() ? 'pause' : 'play'" />
+    {{ store.running() ? texts.pause : texts.start }}
+  </button>
+  <span class="tempo">
+    <button
+      type="button"
+      class="btn icon-only"
+      [attr.aria-label]="texts.slower"
+      (click)="nudgeTempo(-1)"
+    >
+      <app-icon name="minus" />
+    </button>
+    <span class="tempo-value">{{ texts.tempo }} {{ store.tempo() }}</span>
+    <button
+      type="button"
+      class="btn icon-only"
+      [attr.aria-label]="texts.faster"
+      (click)="nudgeTempo(1)"
+    >
+      <app-icon name="plus" />
+    </button>
+  </span>
+  <button
+    type="button"
+    class="btn"
+    [attr.aria-pressed]="mirrored()"
+    (click)="mirrored.set(!mirrored())"
+  >
+    {{ texts.mirror }}
+  </button>
+  <button type="button" class="btn" (click)="toggleFullscreen()">{{ texts.fullscreen }}</button>
+  <span class="status">
+    <span class="dot" [class.ok]="store.peerConnected()" aria-hidden="true"></span>
+    {{ store.peerConnected() ? texts.connected : texts.disconnected }}
+    · {{ texts.remaining }} <strong>{{ remaining() }}</strong>
+  </span>
+</div>

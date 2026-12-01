@@ -1,0 +1,68 @@
+:host {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+/* nothing but text while nobody touches mouse or keyboard */
+:host(.idle) {
+  cursor: none;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+}
+
+.controls {
+  position: absolute;
+  bottom: var(--spacing-5);
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--spacing-4));
+  padding: var(--spacing-2);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + var(--spacing-2));
+  background: rgb(22 22 24 / 92%);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 50%);
+  transform: translateX(-50%);
+  transition: opacity 0.25s ease;
+
+  &[inert] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.tempo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.tempo-value {
+  min-width: 5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0 var(--spacing-2);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  strong {
+    color: var(--color-text);
+  }
+}

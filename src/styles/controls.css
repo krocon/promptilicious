@@ -1,0 +1,73 @@
+/* Buttons and sliders shared by both windows. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: 2rem;
+  padding: 0 var(--spacing-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-control);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+
+  &:hover {
+    background: var(--color-control-hover);
+  }
+
+  /* a switch that is on */
+  &[aria-pressed='true'] {
+    background: var(--color-control-active);
+    border-color: rgb(255 255 255 / 45%);
+  }
+
+  &.primary {
+    min-width: 6.25rem;
+    justify-content: center;
+    border-color: transparent;
+    background: var(--color-accent-fill);
+    color: var(--color-accent-text);
+
+    &:hover {
+      background: var(--color-accent-fill-hover);
+    }
+  }
+
+  &.icon-only {
+    width: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-muted);
+
+  &.ok {
+    background: var(--color-ok);
+  }
+  &.live {
+    background: var(--color-accent);
+  }
+}

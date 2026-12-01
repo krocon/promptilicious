@@ -1,0 +1,125 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { INITIAL_STATE } from '../../core/prompter/prompter.models';
+import { stubResizeObserver } from '../../../testing/dom-stubs';
+import { createWindowFakes, provideWindow, WindowFakes } from '../../../testing/prompter-harness';
+import { MirrorWindow } from './mirror-window';
+
+describe('MirrorWindow', () => {
+  let fakes: WindowFakes;
+  let fixture: ComponentFixture<MirrorWindow>;
+  let element: HTMLElement;
+
+  function create(): void {
+    TestBed.configureTestingModule({ providers: provideWindow('mirror', fakes) });
+    fixture = TestBed.createComponent(MirrorWindow);
+    element = fixture.nativeElement;
+    TestBed.tick();
+  }
+
+  const bar = () => element.querySelector<HTMLElement>('.controls')!;
+  const button = (name: string) =>
+    [...element.querySelectorAll('button')].find(
+      (b) => b.textContent.trim() === name || b.getAttribute('aria-label') === name,
+    )!;
+  const commands = () =>
+    fakes.channel.sent.flatMap((message) => (message.type === 'command' ? [message.command] : []));
+  const press = (key: string) => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    TestBed.tick();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    stubResizeObserver();
+    fakes = createWindowFakes();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the text of the main window and that it is connected', () => {
+    create();
+    expect(element.querySelector('.status')!.textContent).toContain('nicht gekoppelt');
+
+    fakes.channel.deliver({
+      type: 'state',
+      state: { ...INITIAL_STATE, text: 'Hallo aus dem Hauptfenster' },
+    });
+    TestBed.tick();
+    expect(element.querySelector('.line')!.textContent).toBe('Hallo aus dem Hauptfenster');
+    expect(element.querySelector('.status')!.textContent).toContain('gekoppelt');
+    expect(element.querySelector('.status')!.textContent).not.toContain('nicht');
+  });
+
+  it('every button sends a command to the main window', () => {
+    create();
+    button('Start').click();
+    button('5 Sekunden zurückspringen').click();
+    button('Langsamer').click();
+    button('Schneller').click();
+    expect(commands()).toEqual([
+      { type: 'toggle' },
+      { type: 'jumpBack' },
+      { type: 'nudgeTempo', steps: -1 },
+      { type: 'nudgeTempo', steps: 1 },
+    ]);
+  });
+
+  it('the keys: Space, arrows, M mirrors, F is full screen', () => {
+    create();
+    press(' ');
+    press('ArrowUp');
+    press('ArrowLeft');
+    expect(commands()).toEqual([
+      { type: 'toggle' },
+      { type: 'nudgeTempo', steps: 1 },
+      { type: 'jumpBack' },
+    ]);
+
+    expect(element.querySelector('.stage')!.classList).not.toContain('mirrored');
+    press('m');
+    expect(element.querySelector('.stage')!.classList).toContain('mirrored');
+    expect(fakes.storage.read('mirror.view')).toEqual({ mirrored: true });
+
+    press('F');
+    expect(fakes.windows.fullscreenToggled).toBe(1);
+  });
+
+  it('remembers that it was mirrored', () => {
+    fakes.storage.write('mirror.view', { mirrored: true });
+    create();
+    expect(element.querySelector('.stage')!.classList).toContain('mirrored');
+    expect(button('Spiegeln').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('the bar fades out after a few seconds and comes back with the mouse', () => {
+    create();
+    expect(bar().inert).toBe(false);
+
+    vi.advanceTimersByTime(3_100);
+    TestBed.tick();
+    expect(bar().inert).toBe(true);
+    expect(element.classList).toContain('idle');
+
+    document.dispatchEvent(new Event('pointermove'));
+    TestBed.tick();
+    expect(bar().inert).toBe(false);
+    expect(element.classList).not.toContain('idle');
+  });
+
+  it('the bar stays while the mouse is on it', () => {
+    create();
+    bar().dispatchEvent(new Event('pointerenter'));
+    vi.advanceTimersByTime(10_000);
+    TestBed.tick();
+    expect(bar().inert).toBe(false);
+
+    bar().dispatchEvent(new Event('pointerleave'));
+    vi.advanceTimersByTime(3_100);
+    TestBed.tick();
+    expect(bar().inert).toBe(true);
+  });
+});

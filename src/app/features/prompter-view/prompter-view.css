@@ -1,0 +1,94 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  /* text fades in at the bottom and out at the top */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 16%,
+    #000 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+
+  &.mirrored {
+    transform: scaleX(-1);
+  }
+}
+
+.scroller {
+  position: absolute;
+  inset: 0 0 auto 0;
+  color: var(--color-prompter-text);
+  font-family: var(--prompter-font);
+  font-weight: var(--prompter-weight);
+  line-height: var(--line-height);
+  text-shadow: var(--prompter-text-shadow);
+  will-change: transform;
+}
+
+.line {
+  /* fixed height: an empty line counts like any other */
+  height: calc(var(--line-height) * 1em);
+  white-space: pre;
+}
+
+.empty {
+  /* below the reading line, where the text will start */
+  position: absolute;
+  inset: 50% 0 auto 0;
+  margin: 0;
+  padding: var(--spacing-5);
+  color: var(--color-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.reading-line {
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  background: var(--color-accent);
+  pointer-events: none;
+
+  /* small arrows at both ends point at the line */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    border: 5px solid transparent;
+  }
+  &::before {
+    left: 0;
+    border-left-color: var(--color-accent);
+    border-right-width: 0;
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--color-accent);
+    border-left-width: 0;
+  }
+}
+
+.progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: var(--color-border);
+  pointer-events: none;
+}
+
+.bar {
+  height: 100%;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}

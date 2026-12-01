@@ -1,0 +1,17 @@
+<div class="stage" [class.mirrored]="mirrored()">
+  <div
+    #scroller
+    class="scroller"
+    [style.font-size.px]="fontSize()"
+    [style.padding-left.px]="padding()"
+  >
+    @for (line of store.lines(); track $index) {
+      <div class="line">{{ line }}</div>
+    }
+  </div>
+</div>
+@if (store.totalLines() === 0 && emptyHint()) {
+  <p class="empty">{{ emptyHint() }}</p>
+}
+<div class="reading-line" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><div #bar class="bar"></div></div>

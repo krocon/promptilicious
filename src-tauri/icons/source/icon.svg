@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- app icon: lines of text on a dark ground, the reading line across the middle -->
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="#0d0d0f"/>
+  <g fill="#f7f5ee">
+    <rect x="232" y="252" width="560" height="60" rx="30" opacity="0.35"/>
+    <rect x="232" y="364" width="440" height="60" rx="30" opacity="0.7"/>
+    <rect x="232" y="552" width="560" height="68" rx="34"/>
+    <rect x="232" y="672" width="360" height="60" rx="30" opacity="0.7"/>
+  </g>
+  <rect x="100" y="480" width="824" height="16" fill="#ff5a36"/>
+  <path d="M100 440v96l64-48zM924 440v96l-64-48z" fill="#ff5a36"/>
+</svg>

@@ -1,0 +1,92 @@
+@import './styles/controls.css';
+
+/*
+ * Design tokens. The app is dark only (a teleprompter: light text on a dark ground).
+ * Surfaces are light veils instead of fixed greys, so they also work on the see-through
+ * background (`html.translucent`, main window of the installed app).
+ */
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0a0a0b;
+  --color-bg-translucent: rgb(6 6 7 / 50%);
+  --color-surface: rgb(255 255 255 / 5%);
+  --color-control: rgb(255 255 255 / 9%);
+  --color-control-hover: rgb(255 255 255 / 15%);
+  --color-control-active: rgb(255 255 255 / 24%);
+  --color-border: rgb(255 255 255 / 14%);
+  --color-text: #ecebe6;
+  --color-muted: #a3a29b;
+  --color-prompter-text: #f7f5ee;
+  --color-accent: #ff5a36;
+  /* fill of the main button: white text on it reaches 4.5:1 */
+  --color-accent-fill: #d63a14;
+  --color-accent-fill-hover: #e2451d;
+  --color-accent-text: #ffffff;
+  --color-ok: #45d08f;
+  --color-focus: #9cc2ff;
+  --prompter-text-shadow: none;
+
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.5rem;
+  --radius: 0.5rem;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-ui: 0.875rem;
+  --font-size-small: 0.75rem;
+}
+
+html.translucent {
+  --color-bg: var(--color-bg-translucent);
+  /* whatever is behind the window: the letters keep a dark edge */
+  --prompter-text-shadow: 0 0 0.12em rgb(0 0 0 / 90%), 0 0.04em 0.3em rgb(0 0 0 / 70%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  /* the window itself may be see-through; the colour comes from the body */
+  background: transparent;
+}
+
+body {
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-ui);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease;
+  /* an app window, not a document: no text selection outside the text field */
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
