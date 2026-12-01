@@ -39,6 +39,7 @@
 | `pnpm rust:fmt` / `pnpm rust:lint` / `pnpm rust:test` | `cargo fmt --check`, `clippy -D warnings`, `cargo test` |
 | `pnpm check` | alles davon – vor jedem Commit grün |
 | `pnpm tauri:build:mac` | `.app` + `.dmg` nach `src-tauri/target/release/bundle/` |
+| `git tag v<Version> && git push origin v<Version>` | Release über GitHub Actions (s. §7) |
 | `pnpm tauri icon src-tauri/icons/source/icon.svg` | Icons neu erzeugen (danach `icons/android`, `icons/ios` löschen) |
 
 Port 1440, weil 1420/1421 von Marcs anderen Projekten belegt sind (`angular.json`, `tauri.conf.json` `devUrl`).
@@ -141,4 +142,8 @@ prompts/                         Arbeitsaufträge; erledigte liegen in prompts/d
 - Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), nur mit grünem `pnpm check`.
 - Commit und Push nur auf ausdrückliche Anweisung. Fremde Änderungen nie verwerfen.
 - Arbeitsaufträge liegen in `prompts/`; **fertige Prompts nach `prompts/done/` verschieben**.
+- **Release**: Version in `package.json` **und** `src-tauri/Cargo.toml` (+ `Cargo.lock`) anheben, committen, Tag
+  `v<Version>` pushen. `.github/workflows/release.yml` prüft, baut macOS (universal), Windows und Linux, hängt die
+  Pakete an einen Entwurf und veröffentlicht ihn erst, wenn alle drei Plattformen gebaut sind. Der Text des Release
+  steht in `.github/release-notes.md`. Die Pakete sind nicht signiert (macOS nur ad hoc, `signingIdentity: "-"`).
 - `temp/` (Vorlagen, Screenshots) und `.idea/` sind nicht im Git.
