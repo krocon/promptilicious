@@ -1,6 +1,6 @@
 {
   "name": "promptilicious",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Teleprompter for the desktop: always on top, global shortcuts, synchronised second window",
   "private": true,
   "packageManager": "pnpm@10.28.0",
