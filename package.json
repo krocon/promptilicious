@@ -2,6 +2,7 @@
   "name": "promptilicious",
   "version": "1.0.0",
   "description": "Teleprompter for the desktop: always on top, global shortcuts, synchronised second window",
+  "license": "MIT",
   "private": true,
   "packageManager": "pnpm@10.28.0",
   "scripts": {

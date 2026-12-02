@@ -7,8 +7,8 @@ Den Text fügst du ein – oder du ziehst eine Datei ins Fenster: Word (`.docx`)
 | System | Datei |
 |---|---|
 | macOS (Apple Silicon und Intel, ab macOS 12) | `.dmg` |
-| Windows | `-setup.exe` oder `.msi` |
-| Linux | `.deb`, `.rpm` oder `.AppImage` |
+| Windows 10 und 11 (x64) | `-setup.exe` oder `.msi` |
+| Linux (x86_64) | `.deb`, `.rpm` oder `.AppImage` |
 
 Die Pakete sind nicht mit einem Entwicklerzertifikat signiert:
 
