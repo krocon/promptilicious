@@ -90,6 +90,7 @@ src-tauri/src/
   commands.rs                    dünne Command-Schicht
 src-tauri/capabilities/default.json   Rechte beider Fenster (core:default + Fenster ziehen)
 prompts/                         Arbeitsaufträge; erledigte liegen in prompts/done/
+docs/                            Screenshots für die README.md
 ```
 
 ## 4. Architekturregeln (verbindlich)
