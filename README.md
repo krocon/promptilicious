@@ -5,6 +5,7 @@ nach oben durch, in deinem Tempo. Das Fenster bleibt über allen anderen, lässt
 steuern und hat ein zweites, exakt synchron laufendes Fenster für das Teleprompter-Glas.
 
 [![Aktuelle Version](https://img.shields.io/github/v/release/krocon/promptilicious?label=Download)](https://github.com/krocon/promptilicious/releases/latest)
+[![CI](https://github.com/krocon/promptilicious/actions/workflows/ci.yml/badge.svg)](https://github.com/krocon/promptilicious/actions/workflows/ci.yml)
 
 <p align="center">
   <img src="docs/hauptfenster.png" width="440" alt="Hauptfenster: oben die Leiste und das Textfeld, darunter die Laufschrift mit der Leselinie, unten die Regler für Tempo und Schrift">
@@ -31,14 +32,41 @@ Die Pakete liegen unter **[Releases](https://github.com/krocon/promptilicious/re
 | System                                       | Datei                           |
 | -------------------------------------------- | ------------------------------- |
 | macOS (Apple Silicon und Intel, ab macOS 12) | `.dmg`                          |
-| Windows                                      | `-setup.exe` oder `.msi`        |
-| Linux                                        | `.deb`, `.rpm` oder `.AppImage` |
+| Windows 10 und 11 (x64)                      | `-setup.exe` oder `.msi`        |
+| Linux (x86_64)                               | `.deb`, `.rpm` oder `.AppImage` |
 
 Die Pakete sind nicht mit einem Entwicklerzertifikat signiert. Deshalb fragt das System beim ersten Start nach:
 
 - **macOS** meldet, dass die App nicht geprüft werden konnte. Dann unter _Systemeinstellungen → Datenschutz &
   Sicherheit_ „Dennoch öffnen“ wählen.
 - **Windows** zeigt den SmartScreen-Hinweis: „Weitere Informationen“ → „Trotzdem ausführen“.
+- **Linux**: Die `.AppImage` muss vor dem ersten Start ausführbar sein (`chmod +x Promptilicious_*.AppImage`).
+
+### macOS, Windows, Linux
+
+Die App ist für alle drei Systeme gebaut; entwickelt und im Alltag erprobt ist sie unter macOS. Windows und Linux
+werden bei jeder Änderung mitgebaut, getestet und einmal gestartet (s. [CI](#ci)), sind aber weniger erprobt –
+Rückmeldungen gern als [Issue](https://github.com/krocon/promptilicious/issues).
+
+Was sich unterscheidet:
+
+|                               | macOS                             | Windows           | Linux                                |
+| ----------------------------- | --------------------------------- | ----------------- | ------------------------------------ |
+| Immer über allen Fenstern     | ja                                | ja                | unter X11 ja, unter Wayland nein¹    |
+| Globale Kürzel                | `⌥⇧` + Taste                      | `Alt` `⇧` + Taste | nur unter X11²                       |
+| Durchsicht                    | ja                                | ja                | ja (der Desktop braucht Compositing) |
+| Auf allen Schreibtischen      | ja                                | nein              | ja                                   |
+| Titelleiste des Hauptfensters | in die Leiste der App eingelassen | die des Systems   | die des Systems                      |
+
+¹ Unter Wayland darf ein Programm sich nicht selbst nach vorn legen. Dort im Fenstermenü (Rechtsklick auf die
+Titelleiste) „Immer im Vordergrund“ wählen.<br>
+² Unter Wayland erreichen die globalen Kürzel die App nicht; die Tasten in den Fenstern und das zweite Fenster
+funktionieren wie überall.
+
+Voraussetzungen: Unter **Windows** braucht die App die WebView2-Laufzeit – Windows 11 bringt sie mit, sonst lädt
+das Installationsprogramm sie nach. Unter **Linux** braucht sie WebKitGTK 4.1 und glibc ≥ 2.35 (Ubuntu ab 22.04,
+Debian ab 12, Fedora ab 36 und Vergleichbares); `.deb` und `.rpm` ziehen WebKitGTK als Abhängigkeit nach, die
+`.AppImage` bringt es mit.
 
 ## Bedienung
 
@@ -155,6 +183,19 @@ Drei Entscheidungen tragen die App:
 
 Die verbindlichen Regeln zu Architektur, Angular-Mustern und Tests stehen in [CLAUDE.md](CLAUDE.md).
 
+### CI
+
+Jeder Push auf `main` und jeder Pull Request läuft durch GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) – auf macOS, Windows und Linux jeweils:
+
+1. die Schritte von `pnpm check`: Prettier, ESLint, Vitest, Produktions-Build, `cargo fmt`, Clippy, `cargo test`;
+2. die App ohne Paket bauen (`pnpm tauri build --debug --no-bundle`);
+3. die App starten und prüfen, dass sie nach 20 Sekunden noch läuft (unter Linux in einem virtuellen Bildschirm).
+   Das fängt ab, was kein Unit-Test sieht – eine fehlende Systembibliothek, einen Absturz beim Anlegen des Fensters
+   oder der globalen Kürzel. Den Inhalt des Fensters prüft der Schritt nicht.
+
+Die installierbaren Pakete baut nur der Release-Workflow.
+
 ### Release
 
 Version in `package.json` und `src-tauri/Cargo.toml` (+ `Cargo.lock`) anheben, committen, dann:
@@ -165,6 +206,11 @@ git tag v<Version> && git push origin v<Version>
 
 GitHub Actions prüft, baut für macOS (universal), Windows und Linux und veröffentlicht das Release erst, wenn alle
 drei Plattformen gebaut sind. Der Text des Release steht in `.github/release-notes.md`.
+
+## Lizenz
+
+Promptilicious ist Freeware: kostenlos, ohne Konto, ohne Werbung. Der Quelltext steht unter der
+[MIT-Lizenz](LICENSE) – nutzen, ändern und weitergeben ist erlaubt, solange der Lizenztext dabei bleibt.
 
 ## Autor
 

@@ -1,0 +1,3 @@
+# Text files have LF line endings on every system, also in a Windows checkout –
+# otherwise `pnpm format:check` (Prettier) fails there.
+* text=auto eol=lf

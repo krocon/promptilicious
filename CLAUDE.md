@@ -184,6 +184,10 @@ docs/                            Screenshots für die README.md
 - Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), nur mit grünem `pnpm check`.
 - Commit und Push nur auf ausdrückliche Anweisung. Fremde Änderungen nie verwerfen.
 - Arbeitsaufträge liegen in `prompts/`; **fertige Prompts nach `prompts/done/` verschieben**.
+- **CI**: `.github/workflows/ci.yml` läuft bei jedem Push auf `main` und jedem Pull Request auf macOS, Windows und
+  Linux: die Schritte von `pnpm check`, dann `pnpm tauri build --debug --no-bundle` und ein Startversuch (die App
+  muss nach 20 s noch laufen; unter Linux in Xvfb). Neue Schritte in `pnpm check` auch dort eintragen.
+  `.gitattributes` hält alle Textdateien auf LF, sonst scheitert Prettier in einem Windows-Checkout.
 - **Release**: Version in `package.json` **und** `src-tauri/Cargo.toml` (+ `Cargo.lock`) anheben, committen, Tag
   `v<Version>` pushen. `.github/workflows/release.yml` prüft, baut macOS (universal), Windows und Linux, hängt die
   Pakete an einen Entwurf und veröffentlicht ihn erst, wenn alle drei Plattformen gebaut sind. Der Text des Release
