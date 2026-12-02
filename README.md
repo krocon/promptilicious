@@ -207,6 +207,13 @@ git tag v<Version> && git push origin v<Version>
 GitHub Actions prüft, baut für macOS (universal), Windows und Linux und veröffentlicht das Release erst, wenn alle
 drei Plattformen gebaut sind. Der Text des Release steht in `.github/release-notes.md`.
 
+## Inspiration
+
+Promptilicious was inspired by the video
+[“Wir haben 6 Apps mit Claude nachgebaut und auf Mac/Windows installiert - ohne eine Zeile Code!”](https://www.youtube.com/watch?v=-r_G-2_j8i4&t=523s)
+by [Digitale Profis](https://www.youtube.com/@DigitaleProfis) (in German). In contrast to the approach shown there,
+Promptilicious is a desktop app built on [Tauri 2](https://tauri.app/) – a Rust backend with an Angular frontend.
+
 ## Lizenz
 
 Promptilicious ist Freeware: kostenlos, ohne Konto, ohne Werbung. Der Quelltext steht unter der
